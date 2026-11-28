@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Brave"
+rootProject.name = "Bravest"
 
 include(":app")

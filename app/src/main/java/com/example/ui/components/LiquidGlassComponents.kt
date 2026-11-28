@@ -1,0 +1,141 @@
+package com.example.ui.components
+
+import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.ui.theme.AetherInk
+
+/**
+ * Premium Liquid Glass Shader & Components (inspired by shader-effects-inc/shaders).
+ * Delivers organic light bending, prismatic caustics, and fluid 120hz animations.
+ */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+val LiquidGlassRuntimeShader = RuntimeShader("""
+    uniform float2 iResolution;
+    uniform float iTime;
+
+    vec4 main(float2 fragCoord) {
+        float2 uv = fragCoord / iResolution.xy;
+        float2 p = (fragCoord * 2.0 - iResolution.xy) / min(iResolution.x, iResolution.y);
+        
+        // Fluid refractive bending waves (120hz smooth animation)
+        float t = iTime * 0.8;
+        float wave1 = sin(p.x * 3.5 + t) * cos(p.y * 3.5 - t);
+        float wave2 = sin(length(p) * 5.0 - t * 1.2);
+        float disp = (wave1 + wave2) * 0.04;
+        
+        // Prismatic light dispersion
+        float r = sin(p.x * 2.8 + t + disp) * 0.5 + 0.5;
+        float g = cos(p.y * 2.8 - t - disp) * 0.5 + 0.5;
+        float b = sin((p.x + p.y) * 2.2 + t) * 0.5 + 0.5;
+        
+        vec3 glassBase = vec3(0.04, 0.06, 0.11);
+        vec3 caustics = vec3(r, g, b) * 0.22;
+        vec3 color = glassBase + caustics;
+        
+        return vec4(color, 0.82);
+    }
+""")
+
+@Composable
+fun LiquidGlassCard(
+    modifier: Modifier = Modifier,
+    cornerRadius: Shape = AetherCorners.Medium,
+    borderWidth: Dp = 1.dp,
+    borderColor: Color = AetherInk.Edge,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "liquid_glass_120hz")
+    val time by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 100f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "time_anim"
+    )
+
+    Box(
+        modifier = modifier
+            .clip(cornerRadius)
+            .border(
+                width = borderWidth,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        AetherInk.White.copy(alpha = 0.35f),
+                        AetherInk.Edge,
+                        AetherInk.BraveFlame.copy(alpha = 0.3f),
+                        AetherInk.Hairline
+                    ),
+                    start = Offset(0f, 0f),
+                    end = Offset(500f, 500f)
+                ),
+                shape = cornerRadius
+            )
+            .drawWithCache {
+                val hasAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                val brush = if (hasAgsl) {
+                    try {
+                        LiquidGlassRuntimeShader.setFloatUniform("iResolution", size.width, size.height)
+                        LiquidGlassRuntimeShader.setFloatUniform("iTime", time)
+                        ShaderBrush(LiquidGlassRuntimeShader)
+                    } catch (_: Throwable) {
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xFF141722),
+                                Color(0xFF0A0C14)
+                            )
+                        )
+                    }
+                } else {
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFF141722),
+                            Color(0xFF0A0C14)
+                        )
+                    )
+                }
+                onDrawBehind {
+                    drawRect(brush)
+                    // Specular top-rim highlight for glass refraction depth
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.18f),
+                                Color.Transparent
+                            ),
+                            startY = 0f,
+                            endY = size.height * 0.35f
+                        )
+                    )
+                }
+            }
+            .padding(16.dp),
+        content = content
+    )
+}

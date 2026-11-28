@@ -1,5 +1,5 @@
 {
-  "name": "Brave",
+  "name": "Bravest",
   "description": "Fast, private, and secure web browser with Brave Shields ad-blocking, tab management, privacy stats, and bookmarks.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

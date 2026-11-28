@@ -236,7 +236,7 @@ class BrowserStorage(context: Context) {
 
     private fun getDefaultBookmarks(): List<Bookmark> {
         return listOf(
-            Bookmark("1", "Brave Search", "https://search.brave.com/"),
+            Bookmark("1", "Bravest Search", "https://search.brave.com/"),
             Bookmark("2", "DuckDuckGo", "https://duckduckgo.com/"),
             Bookmark("3", "GitHub", "https://github.com/"),
             Bookmark("4", "Internet Archive", "https://archive.org/"),

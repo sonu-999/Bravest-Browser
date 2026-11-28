@@ -95,7 +95,7 @@ data class SearchEngine(
     companion object {
         val BRAVE_SEARCH = SearchEngine(
             id = "brave",
-            name = "Brave Search",
+            name = "Bravest Search",
             searchUrlPrefix = "https://search.brave.com/search?q=",
             homeUrl = "https://search.brave.com",
             isDefault = true

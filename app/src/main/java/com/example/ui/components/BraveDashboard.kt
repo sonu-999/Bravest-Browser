@@ -88,30 +88,34 @@ fun BraveDashboard(
         Spacer(modifier = Modifier.height(10.dp))
 
         // Editorial Brand Masthead (AETHER Monument + Aside)
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        LiquidGlassCard(
             modifier = Modifier.fillMaxWidth()
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_brave_lion),
-                contentDescription = "Brave emblem",
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(AetherCorners.Medium)
-                    .border(1.dp, AetherInk.Hairline, AetherCorners.Medium)
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = if (isPrivate) "Private" else "Brave",
-                style = AetherType.Monument
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = if (isPrivate) "ephemeral session · zero traces" else "zero telemetry · pure browsing",
-                style = AetherType.Aside.copy(
-                    color = if (isPrivate) AetherInk.PrivatePurple else AetherInk.Grey
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_bravest_logo),
+                    contentDescription = "Bravest liquid glass emblem",
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(AetherCorners.Medium)
+                        .border(1.dp, AetherInk.BraveFlame.copy(alpha = 0.5f), AetherCorners.Medium)
                 )
-            )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = if (isPrivate) "Private" else "Bravest",
+                    style = AetherType.Monument
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = if (isPrivate) "ephemeral session · zero traces" else "liquid glass privacy · pure browsing",
+                    style = AetherType.Aside.copy(
+                        color = if (isPrivate) AetherInk.PrivatePurple else AetherInk.Grey
+                    )
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(26.dp))
