@@ -11,6 +11,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -186,6 +187,79 @@ fun LiquidGlassCard(
                 }
             }
             .padding(16.dp),
+        content = content
+    )
+}
+
+@Composable
+fun LiquidGlassButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    cornerRadius: Shape = AetherCorners.Pill,
+    lit: Boolean = false,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "liquid_glass_btn_120hz")
+    val time by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 100f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "btn_time_anim"
+    )
+
+    Box(
+        modifier = modifier
+            .clip(cornerRadius)
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = if (lit) {
+                        listOf(
+                            AetherInk.BraveFlame,
+                            AetherInk.White.copy(alpha = 0.6f),
+                            AetherInk.BraveFlame.copy(alpha = 0.4f)
+                        )
+                    } else {
+                        listOf(
+                            AetherInk.White.copy(alpha = 0.3f),
+                            AetherInk.Edge,
+                            AetherInk.Hairline
+                        )
+                    },
+                    start = Offset(0f, 0f),
+                    end = Offset(300f, 300f)
+                ),
+                shape = cornerRadius
+            )
+            .drawWithCache {
+                val hasAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                val brush = if (hasAgsl) {
+                    try {
+                        LiquidGlassRuntimeShader.setFloatUniform("iResolution", size.width, size.height)
+                        LiquidGlassRuntimeShader.setFloatUniform("iTime", time)
+                        ShaderBrush(LiquidGlassRuntimeShader)
+                    } catch (_: Throwable) {
+                        Brush.verticalGradient(listOf(Color(0xFF1E2436), Color(0xFF0D101A)))
+                    }
+                } else {
+                    Brush.verticalGradient(listOf(Color(0xFF1E2436), Color(0xFF0D101A)))
+                }
+                onDrawBehind {
+                    drawRect(brush)
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.25f), Color.Transparent),
+                            startY = 0f,
+                            endY = size.height * 0.5f
+                        )
+                    )
+                }
+            }
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         content = content
     )
 }
