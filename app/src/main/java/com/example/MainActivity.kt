@@ -49,6 +49,7 @@ import com.example.ui.components.BraveBottomBar
 import com.example.ui.components.BraveDashboard
 import com.example.ui.components.BraveTopBar
 import com.example.ui.components.AetherCorners
+import com.example.ui.components.LiquidGlassBackground
 import com.example.ui.screens.BookmarksScreen
 import com.example.ui.screens.DownloadDetectedDialog
 import com.example.ui.screens.DownloadsHubScreen
@@ -144,10 +145,8 @@ private fun BraveAetherApp(viewModel: BrowserViewModel) {
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AetherInk.Black)
+    LiquidGlassBackground(
+        modifier = Modifier.fillMaxSize()
     ) {
         when (uiState.activeScreen) {
             ActiveScreen.BROWSER -> {
